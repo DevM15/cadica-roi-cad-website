@@ -1,0 +1,29 @@
+# Verified versions on Python 3.14.5 (Windows, CPU-only).
+# For CUDA, install the matching PyTorch wheel from https://pytorch.org/get-started/locally/
+# instead of the default CPU wheel in this file.
+
+# Core data & configuration
+numpy==2.3.4
+pandas==3.0.3
+PyYAML==6.0.3
+openpyxl==3.1.5
+Pillow==12.0.0
+
+# Medical image processing
+opencv-python==5.0.0.93
+
+# Evaluation utilities
+scikit-learn==1.10.0
+
+# Visualization
+matplotlib==3.10.7
+
+# Testing
+pytest==9.2.0
+
+# Deep learning framework (Step 2+ model work)
+torch==2.15.0
+torchvision==0.29.2
+
+# Maintained Swin Transformer implementation (Step 3 screening)
+timm==1.0.32

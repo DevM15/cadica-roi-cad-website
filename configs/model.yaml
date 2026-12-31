@@ -1,0 +1,64 @@
+# Model configuration.
+# Step 3 implements the screening stage with a Swin Transformer.
+# Other stages remain placeholders for later steps.
+
+image_size: [512, 512]
+
+stages:
+  screening:
+    name: screening
+    architecture: swin_transformer
+    status: implemented
+    input: "FSE-enhanced single angiography keyframe"
+    output: "class logits and probabilities for screening classes"
+
+    # timm-maintained Swin Transformer backbone. The paper does not state the exact
+    # Swin variant or pretrained weights; this is an explicit configurable placeholder.
+    model_name: swin_tiny_patch4_window7_224
+    image_size: [224, 224]      # configurable input dimensions [height, width]
+    in_chans: 1                 # Step 2 FSE outputs are grayscale
+    classes: ["nonlesion", "lesion"]  # CADICA genuine binary keyframe labels
+    num_classes: 2
+
+    # Pretrained weights are opt-in. Source: timm model registry / HuggingFace Hub.
+    # If loading fails, the model raises a clear error; it does not silently
+    # fall back to random weights.
+    pretrained: false
+    pretrained_source: "timm (HuggingFace Hub / timm registry)"
+
+    drop_rate: 0.0
+    attn_drop_rate: 0.0
+    drop_path_rate: 0.1
+    head:
+      type: linear
+      dropout: 0.2
+      hidden_dim: null
+
+  vessel_segmentation:
+    name: vessel_segmentation
+    architecture: SFAG-DeepLabv3+
+    status: not_implemented
+    input: "single angiography frame"
+    output: "coronary vessel segmentation mask"
+
+  lesion_detection:
+    name: lesion_detection
+    architecture: RFCN
+    backbone: ResNet-101
+    status: not_implemented
+    input: "single angiography frame"
+    output: "lesion bounding boxes"
+
+  stenosis_segmentation:
+    name: stenosis_segmentation
+    architecture: StenUNet
+    status: not_implemented
+    input: "single angiography frame"
+    output: "pixel-wise stenosis mask"
+
+  severity_classification:
+    name: severity_classification
+    architecture: DenseNet-201
+    status: not_implemented
+    input: "lesion / stenosis ROI"
+    output: "stenosis severity class"

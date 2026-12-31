@@ -1,0 +1,579 @@
+{
+  "dataset": "CADICA",
+  "notice": "CADICA research demo — not a medical diagnosis tool. Predictions come from a research model and have not been clinically validated.",
+  "license_note": "CADICA (Mendeley Data, DOI 10.17632/p9bpx9ctcv.1) is published for research; confirm its license before publishing sample images.",
+  "selection": {
+    "seed": 42,
+    "splits": [
+      "val",
+      "test"
+    ],
+    "lesion_count": 12,
+    "nonlesion_count": 12,
+    "total": 24
+  },
+  "samples": [
+    {
+      "id": "s01",
+      "source_sample_id": "p31/v10/p31_v10_00032",
+      "patient_id": "p31",
+      "video_id": "p31/v10",
+      "split": "val",
+      "image_file": "samples/s01.png",
+      "image_url": "/api/samples/s01/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              238.0,
+              203.0,
+              42.0,
+              89.0
+            ],
+            "category": "p0_20",
+            "severity": "0–20%"
+          },
+          {
+            "bbox": [
+              170.0,
+              67.0,
+              45.0,
+              18.0
+            ],
+            "category": "p70_90",
+            "severity": "70–90%"
+          },
+          {
+            "bbox": [
+              215.0,
+              70.0,
+              44.0,
+              58.0
+            ],
+            "category": "p90_98",
+            "severity": "90–98%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "source_sample_id": "p12/v2/p12_v2_00034",
+      "patient_id": "p12",
+      "video_id": "p12/v2",
+      "split": "test",
+      "image_file": "samples/s02.png",
+      "image_url": "/api/samples/s02/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              320.0,
+              216.0,
+              28.0,
+              36.0
+            ],
+            "category": "p20_50",
+            "severity": "20–50%"
+          },
+          {
+            "bbox": [
+              285.0,
+              140.0,
+              30.0,
+              32.0
+            ],
+            "category": "p20_50",
+            "severity": "20–50%"
+          },
+          {
+            "bbox": [
+              133.0,
+              57.0,
+              39.0,
+              24.0
+            ],
+            "category": "p20_50",
+            "severity": "20–50%"
+          },
+          {
+            "bbox": [
+              393.0,
+              380.0,
+              23.0,
+              24.0
+            ],
+            "category": "p90_98",
+            "severity": "90–98%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "source_sample_id": "p15/v1/p15_v1_00019",
+      "patient_id": "p15",
+      "video_id": "p15/v1",
+      "split": "val",
+      "image_file": "samples/s03.png",
+      "image_url": "/api/samples/s03/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              197.0,
+              317.0,
+              102.0,
+              34.0
+            ],
+            "category": "p50_70",
+            "severity": "50–70%"
+          },
+          {
+            "bbox": [
+              196.0,
+              136.0,
+              73.0,
+              25.0
+            ],
+            "category": "p50_70",
+            "severity": "50–70%"
+          },
+          {
+            "bbox": [
+              158.0,
+              163.0,
+              38.0,
+              53.0
+            ],
+            "category": "p90_98",
+            "severity": "90–98%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "source_sample_id": "p32/v10/p32_v10_00024",
+      "patient_id": "p32",
+      "video_id": "p32/v10",
+      "split": "test",
+      "image_file": "samples/s04.png",
+      "image_url": "/api/samples/s04/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              260.0,
+              226.0,
+              38.0,
+              72.0
+            ],
+            "category": "p70_90",
+            "severity": "70–90%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "source_sample_id": "p30/v3/p30_v3_00014",
+      "patient_id": "p30",
+      "video_id": "p30/v3",
+      "split": "val",
+      "image_file": "samples/s05.png",
+      "image_url": "/api/samples/s05/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              207.0,
+              65.0,
+              57.0,
+              41.0
+            ],
+            "category": "p90_98",
+            "severity": "90–98%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "source_sample_id": "p37/v1/p37_v1_00018",
+      "patient_id": "p37",
+      "video_id": "p37/v1",
+      "split": "val",
+      "image_file": "samples/s06.png",
+      "image_url": "/api/samples/s06/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              236.0,
+              151.0,
+              76.0,
+              36.0
+            ],
+            "category": "p99",
+            "severity": "99%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "source_sample_id": "p23/v13/p23_v13_00021",
+      "patient_id": "p23",
+      "video_id": "p23/v13",
+      "split": "val",
+      "image_file": "samples/s07.png",
+      "image_url": "/api/samples/s07/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              100.0,
+              129.0,
+              35.0,
+              35.0
+            ],
+            "category": "p100",
+            "severity": "100%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "source_sample_id": "p33/v1/p33_v1_00030",
+      "patient_id": "p33",
+      "video_id": "p33/v1",
+      "split": "test",
+      "image_file": "samples/s08.png",
+      "image_url": "/api/samples/s08/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              264.0,
+              85.0,
+              54.0,
+              22.0
+            ],
+            "category": "p0_20",
+            "severity": "0–20%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "source_sample_id": "p18/v7/p18_v7_00030",
+      "patient_id": "p18",
+      "video_id": "p18/v7",
+      "split": "test",
+      "image_file": "samples/s09.png",
+      "image_url": "/api/samples/s09/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              175.0,
+              95.0,
+              45.0,
+              32.0
+            ],
+            "category": "p70_90",
+            "severity": "70–90%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "source_sample_id": "p5/v8/p5_v8_00029",
+      "patient_id": "p5",
+      "video_id": "p5/v8",
+      "split": "test",
+      "image_file": "samples/s10.png",
+      "image_url": "/api/samples/s10/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              75.0,
+              165.0,
+              47.0,
+              73.0
+            ],
+            "category": "p0_20",
+            "severity": "0–20%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "source_sample_id": "p7/v10/p7_v10_00032",
+      "patient_id": "p7",
+      "video_id": "p7/v10",
+      "split": "test",
+      "image_file": "samples/s11.png",
+      "image_url": "/api/samples/s11/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              93.0,
+              101.0,
+              36.0,
+              32.0
+            ],
+            "category": "p20_50",
+            "severity": "20–50%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "source_sample_id": "p19/v6/p19_v6_00031",
+      "patient_id": "p19",
+      "video_id": "p19/v6",
+      "split": "test",
+      "image_file": "samples/s12.png",
+      "image_url": "/api/samples/s12/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "lesion",
+        "annotations": [
+          {
+            "bbox": [
+              133.0,
+              194.0,
+              32.0,
+              54.0
+            ],
+            "category": "p20_50",
+            "severity": "20–50%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "source_sample_id": "p32/v6/p32_v6_00044",
+      "patient_id": "p32",
+      "video_id": "p32/v6",
+      "split": "test",
+      "image_file": "samples/s13.png",
+      "image_url": "/api/samples/s13/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s14",
+      "source_sample_id": "p31/v9/p31_v9_00026",
+      "patient_id": "p31",
+      "video_id": "p31/v9",
+      "split": "val",
+      "image_file": "samples/s14.png",
+      "image_url": "/api/samples/s14/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s15",
+      "source_sample_id": "p18/v6/p18_v6_00023",
+      "patient_id": "p18",
+      "video_id": "p18/v6",
+      "split": "test",
+      "image_file": "samples/s15.png",
+      "image_url": "/api/samples/s15/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s16",
+      "source_sample_id": "p7/v8/p7_v8_00031",
+      "patient_id": "p7",
+      "video_id": "p7/v8",
+      "split": "test",
+      "image_file": "samples/s16.png",
+      "image_url": "/api/samples/s16/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s17",
+      "source_sample_id": "p19/v12/p19_v12_00026",
+      "patient_id": "p19",
+      "video_id": "p19/v12",
+      "split": "test",
+      "image_file": "samples/s17.png",
+      "image_url": "/api/samples/s17/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s18",
+      "source_sample_id": "p5/v4/p5_v4_00023",
+      "patient_id": "p5",
+      "video_id": "p5/v4",
+      "split": "test",
+      "image_file": "samples/s18.png",
+      "image_url": "/api/samples/s18/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s19",
+      "source_sample_id": "p26/v4/p26_v4_00021",
+      "patient_id": "p26",
+      "video_id": "p26/v4",
+      "split": "test",
+      "image_file": "samples/s19.png",
+      "image_url": "/api/samples/s19/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s20",
+      "source_sample_id": "p23/v2/p23_v2_00032",
+      "patient_id": "p23",
+      "video_id": "p23/v2",
+      "split": "val",
+      "image_file": "samples/s20.png",
+      "image_url": "/api/samples/s20/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s21",
+      "source_sample_id": "p31/v3/p31_v3_00030",
+      "patient_id": "p31",
+      "video_id": "p31/v3",
+      "split": "val",
+      "image_file": "samples/s21.png",
+      "image_url": "/api/samples/s21/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s22",
+      "source_sample_id": "p7/v4/p7_v4_00027",
+      "patient_id": "p7",
+      "video_id": "p7/v4",
+      "split": "test",
+      "image_file": "samples/s22.png",
+      "image_url": "/api/samples/s22/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s23",
+      "source_sample_id": "p32/v7/p32_v7_00027",
+      "patient_id": "p32",
+      "video_id": "p32/v7",
+      "split": "test",
+      "image_file": "samples/s23.png",
+      "image_url": "/api/samples/s23/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    },
+    {
+      "id": "s24",
+      "source_sample_id": "p19/v4/p19_v4_00031",
+      "patient_id": "p19",
+      "video_id": "p19/v4",
+      "split": "test",
+      "image_file": "samples/s24.png",
+      "image_url": "/api/samples/s24/image",
+      "image_width": 512,
+      "image_height": 512,
+      "ground_truth": {
+        "label": "nonlesion",
+        "annotations": []
+      }
+    }
+  ]
+}

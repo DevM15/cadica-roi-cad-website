@@ -1,0 +1,62 @@
+# End-to-end pipeline configuration.
+# Step 1 data foundation + Step 2 FSE preprocessing are active.
+# No model architecture or training is implemented yet.
+
+preprocessing:
+  grayscale: true
+  preserve_original_dimensions: true
+  resize_to: null          # keep null for FSE so annotations remain valid
+  normalize: false
+
+  # Filtering Smoothing Equalization (FSE).
+  fse:
+    enabled: true
+    kernel_size: [15, 5]   # OpenCV (width, height): 15 horizontal x 5 vertical samples
+    sigma_xy: [2.0, 1.0]   # modest spread to avoid destroying small vessels
+    cdf_equalization: true # exact grayscale CDF equalization (not CLAHE)
+    border: reflect_101
+
+  output:
+    format: png            # png | jpg | jpeg | bmp | tif
+    jpeg_quality: 95
+    normalize: false       # none | minmax (stored images remain uint8)
+    output_root: "${PROCESSED_ROOT:-data/processed}"
+
+  runtime:
+    seed: 42
+    batch_size: 8
+    num_workers: 4
+    resume: true
+    progress_every: 25
+    pin_memory: true
+    device: auto           # auto | cpu | cuda (FSE itself runs on CPU OpenCV)
+
+  google_drive:
+    enabled: false
+    root: "${DRIVE_ROOT:-/content/drive/MyDrive/cad_ai}"
+    datasets_dir: datasets
+    processed_dir: processed
+
+  # Training-only random augmentation; never applied by FSE preprocessing.
+  augmentation:
+    enabled: false
+    train_only: true
+    translation_px: 25
+    rotation_deg: 25
+    scale_min: 0.8
+    scale_max: 1.7
+
+data:
+  splits_dir: data/splits
+  processed_dir: data/processed
+  annotations_dir: data/annotations
+  validation_report_dir: outputs/reports
+  full_decode_validation: false
+
+pipeline_stages:
+  - screening
+  - vessel_segmentation
+  - lesion_detection
+  - stenosis_segmentation
+  - severity_classification
+  - quantitative_coronary_analysis

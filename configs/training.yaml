@@ -1,0 +1,56 @@
+# Training configuration.
+# Top-level values remain for backward compatibility with earlier steps.
+# Step 3 screening settings are under `screening:`.
+
+seed: 42
+device: auto            # auto | cpu | cuda | cuda:0
+batch_size: 8
+num_workers: 4
+train_ratio: 0.8
+test_ratio: 0.2
+epochs: null
+learning_rate: null
+optimizer: null
+checkpoint_dir: checkpoints
+log_dir: logs
+
+# NOTE: Paper 4 (SFAG-DeepLabv3+) does not report screening optimizer, epochs,
+# learning-rate, scheduler or input-normalization values. The values below are
+# explicitly configurable implementation placeholders, not claimed specification values.
+screening:
+  seed: 42
+  device: auto
+  batch_size: 16
+  num_workers: 4
+  epochs: 10
+  optimizer: adamw       # adamw | adam | sgd
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  momentum: 0.9
+  scheduler:
+    name: cosine         # cosine | step | none
+    eta_min: 0.000001
+    step_size: 10
+    gamma: 0.1
+  mixed_precision: true  # CUDA-only autocast + GradScaler
+  grad_clip_norm: 1.0
+  checkpoint_dir: "${SCREENING_CHECKPOINT_DIR:-outputs/screening/checkpoints}"
+  report_dir: "${SCREENING_REPORT_DIR:-outputs/screening/reports}"
+  prediction_dir: "${SCREENING_PREDICTION_DIR:-outputs/screening/predictions}"
+  log_dir: "${SCREENING_LOG_DIR:-logs/screening}"
+  resume_from: null      # path to last.pt / epoch_*.pt to resume training
+  save_every_epochs: 1
+  best_metric: val_loss  # val_loss | val_accuracy | val_f1 | val_roc_auc
+  early_stopping_patience: 3  # configurable placeholder; validation-loss patience
+  pin_memory: true
+  class_weights: null
+  use_class_weights: true   # balanced inverse-frequency weights from training labels when class_weights is null
+  decision_threshold: 0.5   # documented default; do not tune against the test set
+  positive_class: lesion
+  # Held-out validation patients are derived only from the Step 1 training split;
+  # Step 1's test split is never modified. Paper does not specify this fraction.
+  validation_fraction: 0.15
+  transform:
+    normalize: true
+    mean: [0.5]          # grayscale placeholder; configurable
+    std: [0.5]

@@ -1,0 +1,27 @@
+{
+  "pipeline": "roi_gate",
+  "localizer": "roi_localizer_fcos.pt",
+  "crop_classifier": "roi_crop_swin.pt",
+  "input_size": 320,
+  "crop_size": 128,
+  "topk": 3,
+  "gate_threshold": 0.9606866478919983,
+  "threshold_margin": 0.01,
+  "gate_threshold_source": "CADICA validation split only (balanced-accuracy optimum); held-out test and catalog never used for tuning",
+  "training_data": "CADICA training patients only (1,000 lesion frames, 2 epochs FCOS ResNet50-FPN + ROI crop Swin-Tiny)",
+  "metrics": {
+    "cadica_val_roc_auc": 0.5557,
+    "cadica_test_roc_auc": 0.7216,
+    "cadica_val_video_auc": 0.614,
+    "cadica_test_video_auc": 0.7395,
+    "cadica_test_accuracy_at_threshold": 0.706,
+    "cadica_test_balanced_accuracy_at_threshold": 0.6472,
+    "cadica_proposal_center_recall_top3_val": 0.4363,
+    "cadica_proposal_center_recall_top3_test": 0.5111,
+    "catalog24_correct_at_threshold": 19,
+    "catalog24_total": 24,
+    "arcade_external_test_proposal_top5_recall": 0.1192,
+    "arcade_external_test_mean_best_iou": 0.0668
+  },
+  "model_card_note": "Research demonstration model trained on CADICA; does not transfer to ARCADE (external top-5 proposal recall 0.119). Not a medical diagnosis tool."
+}

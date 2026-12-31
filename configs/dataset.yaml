@@ -1,0 +1,70 @@
+# Dataset locations and discovery settings.
+# ${VAR:-default} is expanded from the environment (or a local .env file).
+# Do not download datasets automatically. See README.md for acquisition details.
+
+image_size: [512, 512]  # 512x512 observed in local CADICA keyframes and ARCADE images
+
+processed:
+  root: "${PROCESSED_ROOT:-data/processed}"
+
+datasets:
+  CADICA:
+    type: cadica
+    root: "${CADICA_ROOT:-Dataset/Angiograph/CADICA}"
+    processed_subdir: CADICA
+    enabled: true
+    # SelectedVideos = medical-team keyframes (annotated). NonselectedVideos have no annotations.
+    include_nonselected: false
+    split:
+      group_by: patient   # patient | video; patient prevents leakage across a patient's videos
+      test_ratio: 0.2
+      require_group_ids: true
+
+  ARCADE:
+    type: arcade
+    root: "${ARCADE_ROOT:-Dataset/Angiograph/arcade}"
+    processed_subdir: ARCADE
+    enabled: true
+    task: stenosis        # stenosis | syntax
+    tasks_available: [stenosis, syntax]
+    split:
+      # ARCADE provides no patient/video identifiers; image-level grouping must be explicit.
+      group_by: image
+      test_ratio: 0.2
+      require_group_ids: true
+
+  CSH:
+    type: csh
+    root: "${CSH_ROOT:-data/raw/CSH}"
+    processed_subdir: CSH
+    enabled: false         # Local CSH data is not present; enable after acquisition
+    split:
+      group_by: patient
+      test_ratio: 0.2
+      require_group_ids: true
+
+# Step 3 screening label sources.
+# Paper 4 defines screening as coronary vs non-coronary angiography, but that
+# target is not labelled in the local CADICA/ARCADE data and CSH is absent.
+# CADICA selected keyframes provide genuine binary lesion / non-lesion labels
+# (CADICA paper). ARCADE segmentation annotations are NOT converted into
+# screening labels.
+screening:
+  label_scheme: cadica_video_lesion
+  validation_fraction: 0.15   # derived from Step 1 train patients; configurable placeholder
+  sources:
+    CADICA:
+      enabled: true
+      processed_index: "${PROCESSED_ROOT:-data/processed}/CADICA/metadata/preprocessing_index.json"
+      split_manifest: "data/splits/CADICA_split.json"
+      label_field: video_label
+      label_mapping:
+        nonlesion: 0
+        lesion: 1
+      note: "Genuine CADICA binary keyframe labels from lesionVideos/nonlesionVideos."
+    ARCADE:
+      enabled: false
+      reason: "ARCADE contains X-ray coronary angiography images with stenosis/syntax segmentation annotations; no genuine coronary-vs-non-coronary screening labels exist, so annotations are not converted into screening classes."
+    CSH:
+      enabled: false
+      reason: "CSH is absent and has no local labels; Paper 4 screening used unavailable CSH coronary vs non-coronary labels."

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CADICA · Clinical AI Workstation (Research Build)</title>
+<link rel="stylesheet" href="styles.css?v=11">
+<script src="config.js"></script>
+</head>
+<body>
+
+<div class="nav-wrap">
+  <header class="site-nav">
+    <a class="nav-brand" href="#top" aria-label="CADICA AI home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+          <rect x="1" y="1" width="26" height="26" rx="9" fill="#0B1B2B"></rect>
+          <path d="M5.5 15.2h4.2l2-5.2 3.1 9 2.2-5.8 1.7 2h3.8" stroke="#59E1C2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </span>
+      <span class="brand-text">CADICA<span class="brand-dot">·</span>AI</span>
+      <span class="brand-tag">Research</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#workstation">Workstation</a>
+      <a href="#model-card">Model card</a>
+      <a href="research.html">Research paper <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div id="api-status" class="api-pill" role="status">Checking model…</div>
+  </header>
+</div>
+
+<main class="page" id="top">
+
+  <section class="hero reveal">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Clinician review workspace · Research build</div>
+      <h1>Angiography screening,<br><span class="hero-accent">focused on the lesion.</span></h1>
+      <p class="hero-lede">
+        A lesion-focused ROI gate for coronary angiography review: propose candidate lesions,
+        score each ROI, surface model uncertainty, and abstain when an image or prediction cannot
+        be trusted. Built for clinician-in-the-loop exploration.
+      </p>
+      <div class="hero-chips">
+        <span class="chip"><i class="chip-dot teal"></i>FSE-enhanced input</span>
+        <span class="chip"><i class="chip-dot navy"></i>ROI localizer + Swin classifier</span>
+        <span class="chip"><i class="chip-dot amber"></i>OOD &amp; abstention checks</span>
+        <span class="chip"><i class="chip-dot coral"></i>Patient-level split</span>
+      </div>
+    </div>
+    <aside class="shell disclaimer-shell">
+      <div class="core disclaimer-core">
+        <div class="disclaimer-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 4.5 6v5.5c0 4.4 3.1 7.8 7.5 9.5 4.4-1.7 7.5-5.1 7.5-9.5V6L12 3Z"></path>
+            <path d="M12 8.6v4.4"></path>
+            <circle cx="12" cy="15.6" r=".65" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="eyebrow">Research demonstration</div>
+          <p class="disclaimer-title">Not a medical diagnosis tool.</p>
+          <p class="disclaimer-body">
+            CADICA research model (Mendeley DOI <span class="mono">10.17632/p9bpx9ctcv.1</span>). Outputs are
+            unvalidated for clinical use. Ground-truth boxes and severity values are dataset annotations, not
+            model output. Uploaded images have no ground truth and remain unverified.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="bento" id="workstation" aria-label="Review workstation">
+
+    <!-- 01 CASE -->
+    <section class="shell case-shell reveal">
+      <div class="core case-core">
+        <div class="panel-head">
+          <span class="step-pill">01</span>
+          <div>
+            <h2>Select a frame</h2>
+            <p class="panel-sub">Upload an angiography keyframe or open a CADICA teaching case.</p>
+          </div>
+        </div>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload an angiography frame">
+          <input id="file-input" type="file" accept="image/*" hidden>
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15V4.5"></path><path d="m8.2 8 3.8-3.8L15.8 8"></path>
+              <path d="M4.5 15.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"></path>
+            </svg>
+          </div>
+          <p class="dropzone-title">Drop a frame here <span class="dropzone-link">or browse files</span></p>
+          <p class="dropzone-help">PNG · JPEG · BMP · TIFF — grayscale angiography frame · max 10 MB</p>
+        </div>
+
+        <div class="library-head">
+          <div>
+            <h3>Teaching library</h3>
+            <p class="panel-sub tight">24 CADICA keyframes · 12 lesion / 12 no lesion</p>
+          </div>
+          <div id="sample-filters" class="filter-row" role="group" aria-label="Filter teaching cases">
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="lesion">Lesion</button>
+            <button type="button" class="filter-btn" data-filter="nonlesion">No lesion</button>
+          </div>
+        </div>
+        <p id="samples-status" class="muted small">Loading teaching cases…</p>
+        <div id="samples-grid" class="samples-grid" role="list"></div>
+        <div class="case-foot">
+          <span class="foot-dot"></span>
+          <span>Teaching cases are held-out val/test patients — never used for training or threshold tuning.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 VIEWER -->
+    <section class="shell viewer-shell reveal">
+      <div class="core viewer-core">
+        <div class="panel-head viewer-head">
+          <div class="head-left">
+            <span class="step-pill">02</span>
+            <div>
+              <h2>Image review</h2>
+              <p class="panel-sub">Inspect the frame, overlays and proposed regions of interest.</p>
+            </div>
+          </div>
+          <div class="viewer-tools">
+            <div class="layer-group" role="group" aria-label="Overlay layers">
+              <button type="button" class="layer-btn active" data-overlay="ai" aria-pressed="true">AI ROIs</button>
+              <button type="button" class="layer-btn active" data-overlay="gt" aria-pressed="true">GT</button>
+              <button type="button" class="layer-btn active" data-overlay="labels" aria-pressed="true">Labels</button>
+            </div>
+            <div class="zoom-group" role="group" aria-label="Zoom">
+              <button type="button" id="zoom-out" class="zoom-btn" aria-label="Zoom out">−</button>
+              <span id="zoom-value" class="zoom-value mono">100%</span>
+              <button type="button" id="zoom-in" class="zoom-btn" aria-label="Zoom in">+</button>
+              <button type="button" id="zoom-reset" class="zoom-btn reset" aria-label="Reset zoom">1:1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="viewport" id="viewport">
+          <div id="preview-empty" class="preview-empty">
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 180 140" width="180" height="140" fill="none">
+                <rect x="21" y="9" width="138" height="122" rx="22" stroke="#CBD5E1" stroke-width="1.4"></rect>
+                <rect x="37" y="25" width="106" height="90" rx="14" stroke="#DCE4EC" stroke-width="1.2"></rect>
+                <path d="M58 76c8-19 18-28 28-20 5 4 7 8 9 8s4-4 9-8c10-8 20 1 28 20" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"></path>
+                <circle cx="91" cy="70" r="34" stroke="#E2E8F0" stroke-width="1"></circle>
+                <path d="M91 47v46M68 70h46" stroke="#E2E8F0" stroke-width="1"></path>
+              </svg>
+            </div>
+            <p class="empty-title">Awaiting a frame</p>
+            <p class="empty-sub">Choose a teaching case or upload an angiography image to begin review.</p>
+          </div>
+          <div id="viewer-canvas" class="viewer-canvas" hidden>
+            <img id="preview-image" alt="Selected angiography frame" hidden>
+            <svg id="overlay" class="overlay" hidden aria-label="Lesion box overlays"></svg>
+          </div>
+        </div>
+
+        <div class="viewer-footer">
+          <div class="legend-row">
+            <span class="legend-item"><i class="swatch swatch-ai"></i>AI ROI candidate</span>
+            <span class="legend-item"><i class="swatch swatch-gt"></i>Ground truth (dataset)</span>
+            <span class="legend-item"><i class="swatch swatch-selected"></i>Selected ROI</span>
+          </div>
+          <div class="viewer-meta">
+            <span id="source-tag" class="meta-chip" hidden></span>
+            <span id="image-dims" class="meta-chip mono" hidden></span>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="analyze-btn" class="btn-primary" disabled>
+            <span id="analyze-label">Analyze frame</span>
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9"></path><path d="m8.5 4.5 3.5 3.5-3.5 3.5"></path></svg>
+            </span>
+          </button>
+          <button id="reset-btn" class="btn-ghost" hidden>Clear</button>
+          <div class="shortcut-hint"><kbd>A</kbd> analyze <kbd>C</kbd> clear <kbd>+</kbd><kbd>−</kbd> zoom</div>
+        </div>
+        <div id="error-box" class="alert-danger" role="alert" hidden></div>
+      </div>
+    </section>
+
+    <!-- 03 READ -->
+    <section class="shell read-shell reveal">
+      <div class="core read-core">
+        <div class="panel-head">
+          <span class="step-pill">03</span>
+          <div>
+            <h2>AI read</h2>
+            <p class="panel-sub">Model impression, ROI evidence, verification and a structured report.</p>
+          </div>
+        </div>
+
+        <div id="result-empty" class="result-empty">
+          <div class="result-empty-graphic" aria-hidden="true">
+            <svg viewBox="0 0 44 44" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <circle cx="22" cy="22" r="15"></circle>
+              <path d="M22 13v18M13 22h18"></path>
+              <circle cx="22" cy="22" r="5.5"></circle>
+            </svg>
+          </div>
+          <p class="empty-title">No read yet</p>
+          <p class="empty-sub">Press <span class="kbd-inline">Analyze frame</span> to generate the AI impression, ROI candidates, verification and report.</p>
+        </div>
+
+        <div id="result" class="result-stack" hidden>
+          <div class="subcard impression-card">
+            <div class="impression-top">
+              <div>
+                <div class="eyebrow">AI impression</div>
+                <div id="pred-badge" class="impression-title">—</div>
+              </div>
+              <div class="conf-block">
+                <div class="eyebrow">Confidence</div>
+                <div id="pred-confidence" class="conf-value">—</div>
+              </div>
+            </div>
+            <div class="prob-bars">
+              <div class="prob-row">
+                <span class="prob-label">Lesion</span>
+                <div class="bar"><div id="bar-lesion" class="bar-fill lesion"></div></div>
+                <span id="prob-lesion" class="mono prob-value">—</span>
+              </div>
+              <div class="prob-row">
+                <span class="prob-label">No lesion</span>
+                <div class="bar"><div id="bar-nonlesion" class="bar-fill nonlesion"></div></div>
+                <span id="prob-nonlesion" class="mono prob-value">—</span>
+              </div>
+            </div>
+            <div class="impression-foot">
+              <span id="pred-threshold" class="meta-chip mono">Decision threshold —</span>
+              <span id="result-meta" class="meta-line"></span>
+            </div>
+            <div id="verify-note" class="verify-note" hidden></div>
+          </div>
+
+          <div id="roi-section" class="subcard" hidden>
+            <div class="subcard-head">
+              <div class="eyebrow">ROI gate evidence</div>
+              <span id="roi-summary" class="mono small muted"></span>
+            </div>
+            <div id="roi-list" class="roi-list"></div>
+          </div>
+
+          <div id="gt-panel" class="subcard" hidden>
+            <div class="subcard-head">
+              <div class="eyebrow">Ground-truth comparison</div>
+              <span class="tag-soft">Dataset annotation</span>
+            </div>
+            <div class="gt-head-row">
+              <div id="gt-status" class="agreement-badge">—</div>
+              <div id="gt-label" class="gt-label-line"></div>
+            </div>
+            <ul id="gt-list" class="gt-list"></ul>
+            <p class="small muted gt-note">Ground-truth boxes and severity bands are CADICA annotations, not model output.</p>
+          </div>
+
+          <div class="subcard report-card">
+            <div class="subcard-head">
+              <div class="eyebrow">Structured report</div>
+              <div class="report-actions">
+                <button type="button" id="copy-report" class="mini-btn">Copy</button>
+                <button type="button" id="print-report" class="mini-btn">Print</button>
+              </div>
+            </div>
+            <pre id="report-text" class="report-text"></pre>
+          </div>
+        </div>
+
+        <div class="history-block">
+          <div class="history-head">
+            <div class="eyebrow">Session history</div>
+            <span class="small muted">In-memory · resets on reload</span>
+          </div>
+          <div id="history-list" class="history-list">
+            <p class="small muted">No reads yet in this session.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- MODEL CARD -->
+  <section id="model-card" class="shell model-shell reveal">
+    <div class="core model-core">
+      <div class="model-head">
+        <div>
+          <div class="eyebrow">Transparency</div>
+          <h2>Model card &amp; validation summary</h2>
+          <p class="panel-sub">What this research build can and cannot do. Metrics are from CADICA patient-level splits; no clinical validation.</p>
+        </div>
+        <a class="text-link" href="research.html">Read the research paper <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="model-grid">
+        <div class="model-block">
+          <div class="eyebrow">Active pipeline</div>
+          <div id="model-pipeline" class="model-pipeline">—</div>
+          <div id="model-note" class="small muted model-note"></div>
+        </div>
+        <div class="model-block">
+          <div class="eyebrow">Validation metrics</div>
+          <div id="model-metrics" class="metric-grid"></div>
+        </div>
+        <div class="model-block">
+          <div class="eyebrow">Known limits</div>
+          <ul class="limit-list">
+            <li>Whole-frame Swin baseline is near chance (test ROC-AUC 0.497); the ROI gate is an experimental improvement (test AUC 0.722, 19/24 teaching cases).</li>
+            <li>Localizer proposal recall is modest; some lesions are missed and some non-lesion frames produce false ROIs.</li>
+            <li>External transfer to ARCADE is poor (top-5 proposal recall 0.119); not validated on CSH or external hospitals.</li>
+            <li>OOD/abstention is a safety aid, not a guarantee; out-of-dataset images cannot be verified without labels.</li>
+            <li>Research demonstration only — not a medical diagnosis tool.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      <strong>CADICA research workstation.</strong> Dataset: CADICA (Jiménez-Partinen et al., 2024; Mendeley Data DOI
+      <span class="mono">10.17632/p9bpx9ctcv.1</span>). Confirm the dataset licence before publishing sample images.
+      Output is for research and education only and is not a diagnosis.
+    </p>
+    <p class="footer-link"><a href="research.html">Read the draft research paper — ROI-CAD →</a></p>
+  </footer>
+</main>
+
+<script src="app.js?v=11"></script>
+</body>
+</html>
