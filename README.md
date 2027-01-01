@@ -42,7 +42,7 @@ On Windows press `Ctrl+C` in the terminal to stop the server.
 
 ### What you need to know about the model weights
 
-The three `.pt` files (333 MB) are **not committed to GitHub** (GitHub blocks files >100 MB). They
+The three `.pt` files (~340 MB) are **not committed to GitHub** (GitHub blocks files >100 MB). They
 live in the public Hugging Face model repo:
 
 **https://huggingface.co/DevMistry/cadica-roi-cad-models**
@@ -51,7 +51,7 @@ The download script fetches them into `website/model/`:
 
 | File | Size | Purpose |
 |---|---:|---|
-| `roi_localizer_fcos.pt` | 123.6 MB | FCOS ResNet50-FPN lesion localizer (top-3 ROI proposals) |
+| `roi_localizer_fcos.pt` | 129.6 MB | FCOS ResNet50-FPN lesion localizer, 512 input, trained on all 4,411 CADICA training frames incl. 1,739 non-lesion hard negatives (top-3 ROI proposals) |
 | `roi_crop_swin.pt` | 104.7 MB | Swin-Tiny ROI classifier (128×128 crops → lesion probability) |
 | `screening_swin_best.pt` | 104.7 MB | Whole-frame Swin screening model (automatic fallback if ROI gate assets missing) |
 
@@ -67,11 +67,13 @@ python scripts/download_website_models.py --force
 
 **Primary pipeline — ROI-CAD gate** (`website/backend/roi_gate.py`):
 1. FSE preprocessing (`configs/pipeline.yaml` settings: Gaussian + CDF equalization).
-2. **FCOS localizer** proposes top-3 lesion ROIs per frame.
+2. **FCOS localizer** (512 input, trained on all 4,411 CADICA training frames incl. 1,739 non-lesion
+   hard-negative frames) proposes top-3 lesion ROIs per frame.
 3. **ROI Swin classifier** scores a 128×128 crop around each proposal → lesion probability per ROI.
-4. Frame score = max ROI probability; labelled at the validation-tuned threshold **0.9607**;
-   the result panel shows every ROI candidate (box, detector score, lesion probability) and displays
-   AI boxes (teal) alongside dataset GT boxes (red) for teaching cases.
+4. Frame score = max ROI probability among proposals with detector score ≥ **0.50** (validation-selected
+   fusion); labelled at the validation-tuned threshold **0.9153**;
+   the result panel shows every ROI candidate (box, detector score, lesion probability, filter/gate use)
+   and displays AI boxes (teal) alongside dataset GT boxes (red) for teaching cases.
 5. Verification/abstention: input sanity (intensity/contrast), confidence/entropy thresholds and a
    ±0.01 threshold-margin gray zone; abstained results are shown as “Uncertain — cannot assess” /
    “Out of distribution” with human-readable reason pills.
@@ -87,14 +89,23 @@ feature-bank reference (`website/data/ood_reference.npz`).
 
 ## Validation summary (CADICA patient-level split; no training leakage)
 
-- **ROI gate:** test ROC-AUC **0.722**, video AUC **0.740**, test accuracy 0.706 / balanced accuracy
-  0.647 at threshold 0.9607; proposal center recall @top-3 0.511 test; **19/24** teaching cases correct.
+- **Localizer (GT matching):** proposal center recall@top-3 **0.637 val / 0.652 test** (old 0.436 / 0.511);
+  mean best IoU@top-3 **0.306 val / 0.333 test** (old 0.225 / 0.252); frame recall@top-3 test **0.806**;
+  GT box IoU≥0.3@top-3 **0.549**; IoU≥0.5@top-3 0.340. On the 24 teaching cases, 11/12 lesion frames
+  have at least one GT centre inside an AI ROI and 10/12 reach mean best IoU≥0.3.
+- **ROI gate (same crop classifier, validation-selected detector filter ≥0.50):** val ROC-AUC **0.625**,
+  test ROC-AUC **0.678**, video AUC **0.729**, test accuracy 0.580 / balanced accuracy **0.649**
+  (precision 0.862, recall 0.481, specificity 0.817) at threshold 0.9153; **18/24** teaching cases
+  (previous model: val AUC 0.556, test AUC 0.722, video 0.740, bal acc 0.647, 19/24).
 - **Fallback whole-frame Swin:** val ROC-AUC 0.533 / test 0.497; catalog ~11/24.
-- **External ARCADE stenosis (no fine-tuning):** top-5 proposal recall 0.119; mean best IoU 0.067 —
-  cross-dataset transfer fails, so ARCADE is reported as negative external evidence only.
-- **Known failures:** detector misses some lesions and produces high-confidence false proposals on
-  some non-lesion frames; ARCADE/CSH external validation of downstream stages is not implemented.
-  Not validated for clinical diagnosis. See `docs/experiments/` and `website/frontend/research.html`.
+- **External ARCADE stenosis (no fine-tuning):** top-5 proposal recall **0.148** (old 0.119); mean best
+  IoU **0.082** (old 0.067) — improved but cross-dataset transfer still weak, reported as negative
+  external evidence only.
+- **Known failures:** detector misses 4/12 lesion teaching cases at the detector filter and the old
+  crop classifier still scores some non-lesion proposals high (s18/s19 false positives), so gate
+  accuracy is only near-chance; next step is a hard-negative crop-classifier retrain using the new
+  detector proposals. Not validated for clinical diagnosis. See `docs/experiments/` and
+  `website/frontend/research.html`.
 
 ## Repository layout
 

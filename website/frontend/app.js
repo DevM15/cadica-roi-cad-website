@@ -175,6 +175,8 @@
     ["cadica_val_roc_auc", "Val ROC-AUC", function (v) { return num(v, 3); }],
     ["cadica_test_roc_auc", "Test ROC-AUC", function (v) { return num(v, 3); }],
     ["cadica_test_video_auc", "Test video AUC", function (v) { return num(v, 3); }],
+    ["cadica_proposal_center_recall_top3_test", "ROI recall@3", function (v) { return num(v, 3); }],
+    ["cadica_proposal_mean_best_iou_top3_test", "ROI IoU@3", function (v) { return num(v, 3); }],
     ["cadica_test_accuracy_at_threshold", "Test accuracy", function (v) { return pct(v, 1); }],
     ["cadica_test_balanced_accuracy_at_threshold", "Test bal. acc.", function (v) { return pct(v, 1); }],
     ["catalog24_correct_at_threshold", "Teaching cases", function (v, m) { return v + "/" + (m.catalog24_total || 24); }],
@@ -641,7 +643,8 @@
     }
     els.roiSection.hidden = false;
     els.roiSummary.textContent = "gate score " + num(roi.score, 3) + " vs threshold " + num(roi.threshold, 3) +
-      " · top-" + roi.topk + " proposals (crop " + roi.crop_size + " px)";
+      " · top-" + roi.topk + " proposals (crop " + roi.crop_size + " px" +
+      (roi.detector_score_filter > 0 ? ", detector ≥ " + num(roi.detector_score_filter, 2) : "") + ")";
     els.roiList.innerHTML = "";
     roi.proposals.forEach(function (p, idx) {
       var btn = document.createElement("button");
@@ -662,6 +665,17 @@
       det.textContent = "detector " + num(p.detector_score, 2);
       line.appendChild(prob);
       line.appendChild(det);
+      if (p.passes_detector_filter === false) {
+        var filtered = document.createElement("span");
+        filtered.className = "roi-det";
+        filtered.textContent = "below filter";
+        line.appendChild(filtered);
+      } else if (p.used_for_gate) {
+        var gateInput = document.createElement("span");
+        gateInput.className = "roi-det";
+        gateInput.textContent = "gate input";
+        line.appendChild(gateInput);
+      }
       var bar = document.createElement("span");
       bar.className = "roi-bar";
       var fill = document.createElement("span");

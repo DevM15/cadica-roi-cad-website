@@ -38,6 +38,7 @@ class ROIGateService:
         self.threshold = 0.5
         self.margin = 0.05
         self.topk = 3
+        self.detector_score_filter = 0.0
         self.crop_size = 128
         self.input_size = 320
         self.metrics: dict[str, Any] = {}
@@ -67,6 +68,7 @@ class ROIGateService:
             self.threshold = float(self.config.get("gate_threshold", 0.5))
             self.margin = float(self.config.get("threshold_margin", 0.05))
             self.topk = int(self.config.get("topk", 3))
+            self.detector_score_filter = float(self.config.get("detector_score_filter", 0.0) or 0.0)
             self.crop_size = int(self.config.get("crop_size", 128))
             self.input_size = int(self.config.get("input_size", 320))
             self.metrics = dict(self.config.get("metrics", {}) or {})
@@ -158,6 +160,7 @@ class ROIGateService:
             "class_names": ["nonlesion", "lesion"],
             "threshold": self.threshold,
             "gate_threshold": self.threshold,
+            "detector_score_filter": self.detector_score_filter,
             "topk": self.topk,
             "crop_size": self.crop_size,
             "input_size": self.input_size,
@@ -286,8 +289,16 @@ class ROIGateService:
                     probs = torch.softmax(logits.float(), dim=-1)[:, 1].detach().cpu().numpy()
                 crop_probs = [float(v) for v in probs]
 
-            score = float(max(crop_probs)) if crop_probs else 0.0
-            selected_index = int(np.argmax(crop_probs)) if crop_probs else None
+            score = 0.0
+            selected_index = None
+            if crop_probs:
+                eligible = [
+                    i for i, det in enumerate(det_scores)
+                    if self.detector_score_filter <= 0.0 or float(det) >= self.detector_score_filter
+                ]
+                if eligible:
+                    selected_index = max(eligible, key=lambda i: crop_probs[i])
+                    score = float(crop_probs[selected_index])
             label = "lesion" if score >= self.threshold else "nonlesion"
             predicted_index = 1 if label == "lesion" else 0
             confidence = score if label == "lesion" else (1.0 - score)
@@ -307,6 +318,10 @@ class ROIGateService:
                         "xywh": [round(x1c, 1), round(y1c, 1), round(max(0.0, x2c - x1c), 1), round(max(0.0, y2c - y1c), 1)],
                         "detector_score": round(float(det), 4),
                         "lesion_probability": round(p, 4),
+                        "passes_detector_filter": bool(
+                            self.detector_score_filter <= 0.0 or float(det) >= self.detector_score_filter
+                        ),
+                        "used_for_gate": bool(selected_index == rank),
                     }
                 )
 
@@ -317,12 +332,15 @@ class ROIGateService:
                 "threshold": round(self.threshold, 4),
                 "topk": self.topk,
                 "crop_size": self.crop_size,
+                "detector_score_filter": self.detector_score_filter,
                 "selected_index": selected_index,
                 "proposals": proposals,
                 "fse_applied": self.apply_fse,
                 "note": (
                     "Proposed ROIs from CADICA-trained FCOS localizer (top-3 by detector score); lesion "
-                    "probabilities from ROI Swin crop classifier; gate threshold tuned on validation only."
+                    "probabilities from ROI Swin crop classifier; frame score = max crop probability among "
+                    "proposals with detector score >= %.2f (validation-selected fusion); gate threshold "
+                    "tuned on validation only." % self.detector_score_filter
                 ),
             }
             return {

@@ -60,7 +60,7 @@ python scripts/build_ood_reference.py --n-train 700 --n-val 300
 ```
 
 Place the ROI gate assets (used first by the backend; falls back to the whole-frame model if absent).
-Download them from the public Hugging Face model repo (one command, ~333 MB):
+Download them from the public Hugging Face model repo (one command, ~340 MB):
 
 ```powershell
 python scripts/download_website_models.py
@@ -69,13 +69,18 @@ python scripts/download_website_models.py
 Or copy local training outputs:
 
 ```powershell
-copy outputs\screening\checkpoints\localizer_fcos_2ep.pt website\model\roi_localizer_fcos.pt
+copy outputs\screening\checkpoints\localizer_fcos_exp3_best.pt website\model\roi_localizer_fcos.pt
 copy outputs\screening\checkpoints\roi_gate_crop_best.pt website\model\roi_crop_swin.pt
 ```
 
-The gate configuration (`website/data/roi_gate_config.json`) stores the validation-tuned gate
-threshold (0.9607), top-K, crop size and the model-card metrics (CADICA test ROC-AUC 0.722,
-video AUC 0.740, teaching cases 19/24; ARCADE external top-5 proposal recall 0.119).
+The gate configuration (`website/data/roi_gate_config.json`) stores the validation-selected fusion
+rule (detector score filter 0.50), validation-tuned gate threshold (0.9153), input size (512),
+top-K, crop size and the model-card metrics. New localizer (FCOS, 512 input, 4,411 training frames
+including 1,739 non-lesion hard negatives, augmentation): proposal center recall@top-3 was 0.637 val / 0.652
+test, mean best IoU@top-3 0.306 / 0.333, frame recall@top-3 test 0.806, IoU>=0.3 top-3 test 0.549.
+With detector-gated scoring: val ROC-AUC 0.625, test ROC-AUC 0.678, test video AUC 0.729, test
+balanced accuracy 0.649; teaching cases 18/24; ARCADE external top-5 proposal recall 0.148 / mean
+best IoU 0.082 (improved but still weak). See `outputs/screening/reports/experiments_t4/roi_localizer_exp3.md`.
 
 If you do not have a full-size checkpoint locally, train one via `scripts/train_screening.py`
 (see Step 3.3/3.4 notes) or download `best.pt` from the Colab runtime. Model quality caveat: the
@@ -122,11 +127,13 @@ When `website/model/roi_localizer_fcos.pt` + `roi_crop_swin.pt` and `website/dat
 are present, the backend loads `ROIGateService` at startup and uses it first:
 
 1. FSE preprocessing of the uploaded raw frame (`configs/pipeline.yaml` FSE settings).
-2. FCOS ResNet50-FPN lesion localizer → top-3 proposed ROI boxes (trained on CADICA training patients only).
+2. FCOS ResNet50-FPN lesion localizer (512 input, trained on CADICA training patients only, all training
+   frames incl. non-lesion hard negatives) → top-3 proposed ROI boxes.
 3. 128×128 crop around each proposal → Swin-Tiny ROI classifier → lesion probability per ROI.
-4. Frame score = max ROI probability; the frame is labeled at the validation-tuned gate threshold; the
-   response includes `roi_gate.proposals` (box, detector score, lesion probability) so the UI can draw
-   and explain candidate ROIs alongside dataset ground truth.
+4. Frame score = max ROI probability among proposals with detector score ≥ 0.50 (validation-selected
+   fusion); the frame is labeled at the validation-tuned gate threshold (0.9153); the response includes
+   `roi_gate.proposals` (box, detector score, lesion probability, `passes_detector_filter`, `used_for_gate`)
+   so the UI can draw and explain candidate ROIs alongside dataset ground truth.
 
 Verification in ROI-gate mode uses input sanity, confidence/entropy thresholds and a threshold-margin
 gray zone (`±0.01`); the legacy whole-frame OOD feature-bank distance is not applied to crop embeddings.

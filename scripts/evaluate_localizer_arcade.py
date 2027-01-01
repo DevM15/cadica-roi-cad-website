@@ -24,24 +24,25 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-def load_model(checkpoint: Path, input_size: int = 320):
+def load_model(checkpoint: Path, input_size: int | None = None):
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    size = int(input_size or payload.get("min_size") or payload.get("max_size") or 320)
     model = fcos_resnet50_fpn(
         weights=None,
         weights_backbone=None,
-        min_size=input_size,
-        max_size=input_size,
+        min_size=size,
+        max_size=size,
         score_thresh=0.02,
         nms_thresh=0.3,
         detections_per_img=5,
         trainable_backbone_layers=5,
     )
-    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
     model.load_state_dict(payload["model_state_dict"])
     model.eval()
     return model, payload
 
 
-def evaluate_split(model, split: str, processed_root: Path, annotation_json: Path, topk: int = 5, batch_size: int = 4):
+def evaluate_split(model, split: str, processed_root: Path, annotation_json: Path, topk: int = 5, batch_size: int = 4, device: str = "cpu"):
     coco = json.loads(annotation_json.read_text(encoding="utf-8"))
     images = coco.get("images", [])
     annotations = coco.get("annotations", [])
@@ -74,11 +75,13 @@ def evaluate_split(model, split: str, processed_root: Path, annotation_json: Pat
                 raise RuntimeError("cannot read " + str(p))
             arr = np.stack([gray, gray, gray], axis=0).astype(np.float32) / 255.0
             tensors.append(torch.from_numpy(arr))
+        if device != "cpu":
+            tensors = [t.to(device) for t in tensors]
         with torch.no_grad():
             outputs = model(tensors)
         for (image_id, _p, _name), out in zip(chunk, outputs):
-            boxes = out["boxes"].numpy()
-            scs = out["scores"].numpy()
+            boxes = out["boxes"].detach().cpu().numpy()
+            scs = out["scores"].detach().cpu().numpy()
             order = np.argsort(scs)[::-1][:topk]
             predictions[image_id] = [boxes[i].tolist() for i in order]
             scores[image_id] = [float(scs[i]) for i in order]
@@ -132,14 +135,22 @@ def main() -> int:
     parser.add_argument("--splits", default="test,val")
     parser.add_argument("--out", default=str(PROJECT_ROOT / "outputs" / "screening" / "reports" / "experiments_t4" / "arcade_localizer_external_results.json"))
     parser.add_argument("--topk", type=int, default=5)
+    parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     args = parser.parse_args()
 
     torch.set_num_threads(max(1, min(12, torch.get_num_threads())))
+    device = "cpu"
+    if args.device == "cuda" or (args.device == "auto" and torch.cuda.is_available()):
+        device = "cuda"
     model, payload = load_model(Path(args.localizer))
+    model.to(device)
     print("loaded localizer", args.localizer, "model", payload.get("model_name"),
-          "train_frames", payload.get("train_frames"), "epochs", payload.get("epochs"), flush=True)
+          "input_size", payload.get("min_size"), "train_frames", payload.get("train_frames"),
+          "epochs", payload.get("epochs"), "device", device, flush=True)
 
-    results = {"localizer": str(args.localizer), "training": {"frames": payload.get("train_frames"), "epochs": payload.get("epochs")},
+    results = {"localizer": str(args.localizer),
+               "training": {"frames": payload.get("train_frames"), "epochs": payload.get("epochs"),
+                            "input_size": payload.get("min_size")},
                "note": "FCOS trained on CADICA training patients only; ARCADE labels unused for training/tuning.",
                "splits": {}}
     for split in [s.strip() for s in args.splits.split(",") if s.strip()]:
@@ -147,7 +158,7 @@ def main() -> int:
         if not ann.is_file():
             print("missing annotations", ann)
             continue
-        results["splits"][split] = evaluate_split(model, split, Path(args.processed_root), ann, topk=args.topk)
+        results["splits"][split] = evaluate_split(model, split, Path(args.processed_root), ann, topk=args.topk, device=device)
         print(split, json.dumps(results["splits"][split], indent=2), flush=True)
 
     out = Path(args.out)

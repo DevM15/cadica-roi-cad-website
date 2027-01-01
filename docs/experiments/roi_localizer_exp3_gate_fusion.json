@@ -1,0 +1,224 @@
+{
+  "fusion": "detector_score_filter_0.50_then_max_crop_probability",
+  "detector_score_filter": 0.5,
+  "threshold_val_tuned": 0.9152976870536805,
+  "selection": "highest validation ROC-AUC among fixed fusion rules; threshold = max validation balanced accuracy",
+  "cadica_val": {
+    "auc": 0.6254046585076983,
+    "video_auc": 0.6744186046511628,
+    "threshold": 0.9152976870536805,
+    "accuracy": 0.4008810572687225,
+    "balanced_accuracy": 0.6173707066719305,
+    "precision": 0.9607843137254902,
+    "recall": 0.3288590604026846,
+    "specificity": 0.9058823529411765
+  },
+  "cadica_test": {
+    "auc": 0.6780147956618545,
+    "video_auc": 0.7290123456790124,
+    "threshold": 0.9152976870536805,
+    "accuracy": 0.5802707930367504,
+    "balanced_accuracy": 0.6488813474107592,
+    "precision": 0.8620689655172413,
+    "recall": 0.4807692307692308,
+    "specificity": 0.8169934640522876,
+    "at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.6063829787234043,
+      "balanced_accuracy": 0.6598479135243841,
+      "precision": 0.8574610244988864,
+      "recall": 0.5288461538461539,
+      "specificity": 0.7908496732026143
+    }
+  },
+  "catalog24": {
+    "n": 24,
+    "correct": 18,
+    "rows": [
+      {
+        "id": "s01",
+        "gt": "lesion",
+        "score": 0.981069028377533,
+        "pred": "lesion",
+        "correct": true
+      },
+      {
+        "id": "s02",
+        "gt": "lesion",
+        "score": 0.9849018454551697,
+        "pred": "lesion",
+        "correct": true
+      },
+      {
+        "id": "s03",
+        "gt": "lesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": false
+      },
+      {
+        "id": "s04",
+        "gt": "lesion",
+        "score": 0.9779514074325562,
+        "pred": "lesion",
+        "correct": true
+      },
+      {
+        "id": "s05",
+        "gt": "lesion",
+        "score": 0.9741849303245544,
+        "pred": "lesion",
+        "correct": true
+      },
+      {
+        "id": "s06",
+        "gt": "lesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": false
+      },
+      {
+        "id": "s07",
+        "gt": "lesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": false
+      },
+      {
+        "id": "s08",
+        "gt": "lesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": false
+      },
+      {
+        "id": "s09",
+        "gt": "lesion",
+        "score": 0.9422217607498169,
+        "pred": "lesion",
+        "correct": true
+      },
+      {
+        "id": "s10",
+        "gt": "lesion",
+        "score": 0.96037757396698,
+        "pred": "lesion",
+        "correct": true
+      },
+      {
+        "id": "s11",
+        "gt": "lesion",
+        "score": 0.9584132432937622,
+        "pred": "lesion",
+        "correct": true
+      },
+      {
+        "id": "s12",
+        "gt": "lesion",
+        "score": 0.9824062585830688,
+        "pred": "lesion",
+        "correct": true
+      },
+      {
+        "id": "s13",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s14",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s15",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s16",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s17",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s18",
+        "gt": "nonlesion",
+        "score": 0.9509527087211609,
+        "pred": "lesion",
+        "correct": false
+      },
+      {
+        "id": "s19",
+        "gt": "nonlesion",
+        "score": 0.9583078622817993,
+        "pred": "lesion",
+        "correct": false
+      },
+      {
+        "id": "s20",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s21",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s22",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s23",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      },
+      {
+        "id": "s24",
+        "gt": "nonlesion",
+        "score": 0.0,
+        "pred": "nonlesion",
+        "correct": true
+      }
+    ]
+  },
+  "comparison": {
+    "old_localizer": {
+      "val_auc": 0.5557,
+      "test_auc": 0.7216,
+      "test_video_auc": 0.7395,
+      "test_bal_acc": 0.6472,
+      "catalog_correct": 19
+    },
+    "new_localizer": {
+      "val_auc": 0.6254046585076983,
+      "test_auc": 0.6780147956618545,
+      "test_video_auc": 0.7290123456790124,
+      "test_bal_acc": 0.6488813474107592,
+      "catalog_correct": 18
+    }
+  }
+}

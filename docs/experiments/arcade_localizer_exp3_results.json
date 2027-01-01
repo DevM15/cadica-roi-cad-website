@@ -1,0 +1,47 @@
+{
+  "localizer": "/content/localizer_fcos_exp3_best.pt",
+  "training": {
+    "frames": 4411,
+    "epochs": 1,
+    "input_size": 512
+  },
+  "note": "FCOS trained on CADICA training patients only; ARCADE labels unused for training/tuning.",
+  "splits": {
+    "test": {
+      "split": "test",
+      "n_images": 300,
+      "n_images_with_gt": 300,
+      "n_gt_boxes": 386,
+      "avg_topk_proposals": 5.0,
+      "proposal_center_recall": {
+        "top1": 0.046632124352331605,
+        "top3": 0.09067357512953368,
+        "top5": 0.14766839378238342
+      },
+      "proposal_iou_recall": {
+        "iou>=0.1": 0.29015544041450775,
+        "iou>=0.3": 0.06735751295336788,
+        "iou>=0.5": 0.010362694300518135
+      },
+      "mean_best_iou": 0.0815659039917921
+    },
+    "val": {
+      "split": "val",
+      "n_images": 200,
+      "n_images_with_gt": 200,
+      "n_gt_boxes": 406,
+      "avg_topk_proposals": 5.0,
+      "proposal_center_recall": {
+        "top1": 0.034482758620689655,
+        "top3": 0.08866995073891626,
+        "top5": 0.13054187192118227
+      },
+      "proposal_iou_recall": {
+        "iou>=0.1": 0.2315270935960591,
+        "iou>=0.3": 0.05665024630541872,
+        "iou>=0.5": 0.007389162561576354
+      },
+      "mean_best_iou": 0.0609258065690353
+    }
+  }
+}

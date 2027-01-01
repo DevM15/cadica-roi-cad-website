@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Download the website model weights from the public Hugging Face model repo.
 
-The weights are ~333 MB total and live at https://huggingface.co/DevMistry/cadica-roi-cad-models
+The weights are ~340 MB total and live at https://huggingface.co/DevMistry/cadica-roi-cad-models
 (GitHub blocks files >100 MB, so the models are hosted on HF and downloaded here).
 
 Usage:

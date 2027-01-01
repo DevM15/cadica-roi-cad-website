@@ -16,7 +16,7 @@ python scripts/download_website_models.py --force
 ```
 
 Files expected here:
-- `roi_localizer_fcos.pt` (123.6 MB) — FCOS ResNet50-FPN lesion localizer
+- `roi_localizer_fcos.pt` (129.6 MB) — FCOS ResNet50-FPN lesion localizer, 512 input, trained on all 4,411 CADICA training frames incl. 1,739 non-lesion hard negatives
 - `roi_crop_swin.pt` (104.7 MB) — Swin-Tiny ROI crop classifier
 - `screening_swin_best.pt` (104.7 MB) — whole-frame Swin fallback model
 
