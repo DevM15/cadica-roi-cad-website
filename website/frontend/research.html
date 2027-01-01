@@ -190,6 +190,20 @@ ol.references li{margin-bottom:5px}
       Full end-to-end training and external validation are the next phase; target benchmarks are
       tabulated against the strongest reported numbers.
     </div>
+    <div class="callout">
+      <b>Update — 1 Jan 2027 (localizer exp3, now deployed in the workstation).</b> A stronger FCOS localizer
+      trained on all 4,411 CADICA training frames (2,672 lesion frames + 1,739 non-lesion hard negatives), 512 px
+      input with augmentation, raises proposal top-3 centre recall to <b>0.637 validation / 0.652 test</b> (was
+      0.436 / 0.511), mean best IoU@top-3 to <b>0.306 / 0.333</b> (was 0.225 / 0.252), and frame recall@top-3
+      test to <b>0.806</b> (GT box IoU ≥ 0.3 @top-3 = 0.549). On the teaching catalog, 11/12 lesion frames have at
+      least one GT centre inside a top-3 AI ROI and 10/12 reach mean best IoU ≥ 0.3. With detector-gated scoring
+      (detector score ≥ 0.50, selected on validation) and validation threshold τ = 0.9153, the automatic gate
+      reaches validation ROC-AUC <b>0.625</b>, test ROC-AUC <b>0.678</b>, video AUC <b>0.729</b>, test balanced
+      accuracy <b>0.649</b> and <b>18/24</b> catalog cases (original baseline 19/24). External ARCADE top-5
+      proposal recall improves to <b>0.148</b> (mean best IoU 0.082) but remains weak. Sections 4.4–4.5 below are
+      retained as the original v3 baseline report; full exp3 details are in
+      <span class="mono">docs/experiments/roi_localizer_exp3.md</span>.
+    </div>
     <p class="keywords"><strong>Keywords:</strong> coronary angiography · CAD · ROI-aware screening · Swin Transformer · multiple-instance learning · stenosis segmentation · severity grading · QCA · calibration</p>
 
     <h2 id="intro">1. Introduction</h2>
@@ -527,6 +541,10 @@ ol.references li{margin-bottom:5px}
     </ul>
 
     <h3 id="localizer">4.4 Learned ROI localizer and automatic gate (no ground-truth boxes)</h3>
+    <p><em><strong>Update note:</strong> the deployed workstation now uses the exp3 localizer (512 px, all 4,411
+      training frames incl. non-lesion hard negatives, detector-gated scoring); the numbers in this section
+      describe the original v3 baseline localizer. See the update callout before Section 1 and
+      <span class="mono">docs/experiments/roi_localizer_exp3.md</span>.</em></p>
     <p>
       Section 4.2 gave the classifier annotated boxes at inference. This subsection removes them. The localizer is a
       torchvision <strong>FCOS (ResNet50-FPN, COCO-pretrained)</strong> detector at 320 px input, trained for
