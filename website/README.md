@@ -133,7 +133,9 @@ are present, the backend loads `ROIGateService` at startup and uses it first:
 4. Frame score = max ROI probability among proposals with detector score ≥ 0.50 (validation-selected
    fusion); the frame is labeled at the validation-tuned gate threshold (0.9153); the response includes
    `roi_gate.proposals` (box, detector score, lesion probability, `passes_detector_filter`, `used_for_gate`)
-   so the UI can draw and explain candidate ROIs alongside dataset ground truth.
+   so the UI can draw and explain candidate ROIs alongside dataset ground truth. The UI highlights only the
+   gate-input ROI in teal; non-selected/filtered candidates are muted and labelled, and teaching cases show
+   the GT↔AI-ROI IoU match for each annotated lesion.
 
 Verification in ROI-gate mode uses input sanity, confidence/entropy thresholds and a threshold-margin
 gray zone (`±0.01`); the legacy whole-frame OOD feature-bank distance is not applied to crop embeddings.

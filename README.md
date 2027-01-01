@@ -72,8 +72,9 @@ python scripts/download_website_models.py --force
 3. **ROI Swin classifier** scores a 128×128 crop around each proposal → lesion probability per ROI.
 4. Frame score = max ROI probability among proposals with detector score ≥ **0.50** (validation-selected
    fusion); labelled at the validation-tuned threshold **0.9153**;
-   the result panel shows every ROI candidate (box, detector score, lesion probability, filter/gate use)
-   and displays AI boxes (teal) alongside dataset GT boxes (red) for teaching cases.
+   the result panel shows every ROI candidate (box, detector score, lesion probability, filter/gate use),
+   highlights only the **gate-input ROI** in teal and mutes/filters below-threshold candidates, and
+   displays AI boxes (teal) alongside dataset GT boxes (red) with per-GT ↔ AI-ROI IoU matches for teaching cases.
 5. Verification/abstention: input sanity (intensity/contrast), confidence/entropy thresholds and a
    ±0.01 threshold-margin gray zone; abstained results are shown as “Uncertain — cannot assess” /
    “Out of distribution” with human-readable reason pills.

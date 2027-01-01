@@ -15,6 +15,50 @@
     return Number(value).toFixed(digits === undefined ? 3 : digits);
   }
 
+  function proposalXYWH(p) {
+    if (p && p.xywh && p.xywh.length === 4) return p.xywh;
+    if (p && p.box && p.box.length === 4) return [p.box[0], p.box[1], p.box[2] - p.box[0], p.box[3] - p.box[1]];
+    return null;
+  }
+
+  function boxIouXYWH(a, b) {
+    if (!a || !b || a.length !== 4 || b.length !== 4) return 0;
+    var ax1 = Number(a[0]), ay1 = Number(a[1]), ax2 = Number(a[0]) + Number(a[2]), ay2 = Number(a[1]) + Number(a[3]);
+    var bx1 = Number(b[0]), by1 = Number(b[1]), bx2 = Number(b[0]) + Number(b[2]), by2 = Number(b[1]) + Number(b[3]);
+    var ix1 = Math.max(ax1, bx1), iy1 = Math.max(ay1, by1);
+    var ix2 = Math.min(ax2, bx2), iy2 = Math.min(ay2, by2);
+    if (ix2 <= ix1 || iy2 <= iy1) return 0;
+    var inter = (ix2 - ix1) * (iy2 - iy1);
+    var union = (ax2 - ax1) * (ay2 - ay1) + (bx2 - bx1) * (by2 - by1) - inter;
+    return union > 0 ? inter / union : 0;
+  }
+
+  function currentGtAnnotations() {
+    if (!state.selected || state.selected.kind !== "sample") return [];
+    var detail = state.selected.detail || state.details[state.selected.sample.id];
+    return (detail && detail.ground_truth && detail.ground_truth.annotations) || [];
+  }
+
+  function bestGtIouForProposal(p, gtAnns) {
+    var box = proposalXYWH(p);
+    if (!box || !gtAnns || !gtAnns.length) return 0;
+    var best = 0;
+    gtAnns.forEach(function (ann) {
+      var iou = boxIouXYWH(box, ann.bbox || []);
+      if (iou > best) best = iou;
+    });
+    return best;
+  }
+
+  function bestProposalForGt(ann, proposals) {
+    var bestIou = 0, bestRank = null;
+    (proposals || []).forEach(function (p) {
+      var iou = boxIouXYWH(ann.bbox || [], proposalXYWH(p));
+      if (iou > bestIou) { bestIou = iou; bestRank = p.rank; }
+    });
+    return { rank: bestRank, iou: bestIou };
+  }
+
   var REASON_LABELS = {
     low_confidence: "Low model confidence",
     high_entropy: "Ambiguous probability distribution",
@@ -469,15 +513,22 @@
       }
     });
 
-    // Selected AI proposal last so its outline sits above others.
+    // Gate-input ROI is drawn last and highlighted; filtered proposals are muted.
     var order = proposals.map(function (_, i) { return i; });
-    order.sort(function (a, b) { return (a === state.selectedRoi ? 1 : 0) - (b === state.selectedRoi ? 1 : 0); });
+    order.sort(function (a, b) {
+      var ga = proposals[a].used_for_gate === true;
+      var gb = proposals[b].used_for_gate === true;
+      if (ga !== gb) return ga ? 1 : -1;
+      return (a === state.selectedRoi ? 1 : 0) - (b === state.selectedRoi ? 1 : 0);
+    });
+    var gtAll = currentGtAnnotations();
     order.forEach(function (idx) {
       var p = proposals[idx];
       var box = p.box || [];
       if (box.length !== 4) return;
+      var gateInput = p.used_for_gate === true;
+      var passes = p.passes_detector_filter !== false;
       var selected = idx === state.selectedRoi;
-      var x = Math.min(box[0], box[2]), y = Math.min(box[1], box[3]);
       var w = Math.abs(box[2] - box[0]), h = Math.abs(box[3] - box[1]);
       var rect = document.createElementNS(NS, "rect");
       rect.setAttribute("x", Math.min(box[0], box[2]));
@@ -485,14 +536,35 @@
       rect.setAttribute("width", w);
       rect.setAttribute("height", h);
       rect.setAttribute("rx", String(3 * scale));
-      rect.setAttribute("fill", selected ? "rgba(18, 165, 148, 0.18)" : "rgba(18, 165, 148, 0.07)");
-      rect.setAttribute("stroke", selected ? "#0B7C7C" : "#12A594");
-      rect.setAttribute("stroke-width", String(selected ? stroke * 1.7 : stroke));
-      if (!selected) rect.setAttribute("stroke-dasharray", String(5 * scale) + " " + String(3 * scale));
+      var strokeColor, fillColor, labelColor, dash, strokeW, opacity;
+      if (gateInput) {
+        strokeColor = "#0B7C7C"; fillColor = "rgba(18, 165, 148, 0.16)"; labelColor = "#0a596a";
+        dash = null; strokeW = stroke * (selected ? 1.9 : 1.6); opacity = 1;
+      } else if (passes) {
+        strokeColor = "#B7791F"; fillColor = "rgba(183, 121, 31, 0.05)"; labelColor = "#8a5a12";
+        dash = String(5 * scale) + " " + String(3 * scale); strokeW = stroke * (selected ? 1.3 : 1); opacity = 0.95;
+      } else {
+        strokeColor = "#94A3B8"; fillColor = "rgba(148, 163, 184, 0.03)"; labelColor = "#5b6472";
+        dash = String(4 * scale) + " " + String(4 * scale); strokeW = stroke * (selected ? 1.1 : 0.85); opacity = 0.55;
+      }
+      rect.setAttribute("fill", fillColor);
+      rect.setAttribute("stroke", strokeColor);
+      rect.setAttribute("stroke-width", String(strokeW));
+      rect.setAttribute("opacity", String(opacity));
+      if (dash) rect.setAttribute("stroke-dasharray", dash);
       els.overlay.appendChild(rect);
       if (state.overlays.labels) {
-        addLabel(Math.min(box[0], box[2]) + 3 * scale, Math.min(box[1], box[3]) - 5 * scale,
-          "AI ROI " + p.rank + " · " + pct(p.lesion_probability, 0), "#0a596a");
+        var tag;
+        if (gateInput) {
+          tag = "AI ROI " + p.rank + " · " + pct(p.lesion_probability, 0) + " · gate";
+          if (gtAll.length) {
+            var giou = bestGtIouForProposal(p, gtAll);
+            tag += giou >= 0.3 ? " · GT IoU " + num(giou, 2) : " · no GT match";
+          }
+        } else {
+          tag = "ROI " + p.rank + " · " + pct(p.lesion_probability, 0) + (passes ? " · candidate" : " · filtered");
+        }
+        addLabel(Math.min(box[0], box[2]) + 3 * scale, Math.min(box[1], box[3]) - 5 * scale, tag, labelColor);
       }
     });
     els.overlay.removeAttribute("hidden");
@@ -645,11 +717,15 @@
     els.roiSummary.textContent = "gate score " + num(roi.score, 3) + " vs threshold " + num(roi.threshold, 3) +
       " · top-" + roi.topk + " proposals (crop " + roi.crop_size + " px" +
       (roi.detector_score_filter > 0 ? ", detector ≥ " + num(roi.detector_score_filter, 2) : "") + ")";
+    var gtAnns = currentGtAnnotations();
     els.roiList.innerHTML = "";
     roi.proposals.forEach(function (p, idx) {
+      var gateInput = p.used_for_gate === true;
+      var passes = p.passes_detector_filter !== false;
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "roi-item" + (idx === state.selectedRoi ? " selected" : "");
+      btn.className = "roi-item" + (idx === state.selectedRoi ? " selected" : "") +
+        (gateInput ? " gate-input" : "") + (!passes ? " filtered" : "");
       btn.setAttribute("aria-pressed", idx === state.selectedRoi ? "true" : "false");
       var rank = document.createElement("span");
       rank.className = "roi-rank";
@@ -659,23 +735,16 @@
       var line = document.createElement("span");
       line.className = "roi-line";
       var prob = document.createElement("strong");
-      prob.textContent = "Lesion " + pct(p.lesion_probability, 1);
+      prob.textContent = "Crop " + pct(p.lesion_probability, 1);
       var det = document.createElement("span");
       det.className = "roi-det";
       det.textContent = "detector " + num(p.detector_score, 2);
       line.appendChild(prob);
       line.appendChild(det);
-      if (p.passes_detector_filter === false) {
-        var filtered = document.createElement("span");
-        filtered.className = "roi-det";
-        filtered.textContent = "below filter";
-        line.appendChild(filtered);
-      } else if (p.used_for_gate) {
-        var gateInput = document.createElement("span");
-        gateInput.className = "roi-det";
-        gateInput.textContent = "gate input";
-        line.appendChild(gateInput);
-      }
+      var status = document.createElement("span");
+      status.className = "roi-status " + (gateInput ? "gate" : (passes ? "candidate" : "filtered"));
+      status.textContent = gateInput ? "gate input" : (passes ? "candidate · not selected" : "filtered · ignored");
+      line.appendChild(status);
       var bar = document.createElement("span");
       bar.className = "roi-bar";
       var fill = document.createElement("span");
@@ -688,6 +757,15 @@
       body.appendChild(line);
       body.appendChild(bar);
       body.appendChild(boxLine);
+      if (gtAnns.length) {
+        var bestIou = bestGtIouForProposal(p, gtAnns);
+        var gtLine = document.createElement("span");
+        gtLine.className = "roi-gt " + (bestIou >= 0.3 ? "ok" : "miss");
+        gtLine.textContent = bestIou >= 0.3
+          ? "GT match · best IoU " + num(bestIou, 2)
+          : "No GT overlap · best IoU " + num(bestIou, 2);
+        body.appendChild(gtLine);
+      }
       var score = document.createElement("span");
       score.className = "roi-score";
       score.textContent = pct(p.lesion_probability, 0);
@@ -727,6 +805,7 @@
       badge.textContent = "Differs from GT";
     }
     els.gtLabel.textContent = "Dataset label: " + (gt.label === "lesion" ? "Lesion" : gt.label === "nonlesion" ? "No lesion" : (gt.label || "—"));
+    var proposals = (state.result && state.result.roi_gate && state.result.roi_gate.proposals) || [];
     els.gtList.innerHTML = "";
     anns.forEach(function (ann, index) {
       var li = document.createElement("li");
@@ -741,6 +820,15 @@
       li.appendChild(sev);
       li.appendChild(coords);
       li.appendChild(cat);
+      if (proposals.length) {
+        var match = bestProposalForGt(ann, proposals);
+        var matchEl = document.createElement("span");
+        matchEl.className = "gt-match " + (match.iou >= 0.3 ? "ok" : "miss");
+        matchEl.textContent = match.iou >= 0.3
+          ? "↔ AI ROI " + match.rank + " · IoU " + num(match.iou, 2)
+          : "↔ no overlapping AI ROI (best IoU " + num(match.iou, 2) + ")";
+        li.appendChild(matchEl);
+      }
       els.gtList.appendChild(li);
     });
     if (!anns.length) {
@@ -787,8 +875,11 @@
       lines.push("");
       lines.push("ROI GATE EVIDENCE (top-" + roi.topk + " proposals)");
       roi.proposals.forEach(function (p) {
-        lines.push("  ROI #" + p.rank + ": box [" + (p.xywh || []).join(", ") + "] · lesion " + pct(p.lesion_probability) +
-          " · detector " + num(p.detector_score, 2));
+        var pStatus = p.used_for_gate === true ? "GATE INPUT"
+          : (p.passes_detector_filter === false ? "filtered out (below detector filter; not used for gate)"
+            : "candidate (not selected for gate)");
+        lines.push("  ROI #" + p.rank + ": box [" + (p.xywh || []).join(", ") + "] · crop score " + pct(p.lesion_probability) +
+          " · detector " + num(p.detector_score, 2) + " · " + pStatus);
       });
       lines.push("  Gate score: " + num(roi.score, 4) + " vs threshold " + num(roi.threshold, 4));
     }
@@ -808,9 +899,17 @@
       var agree = verification.abstain ? "abstained" : (pred.label === gt.label ? "agrees with ground truth" : "differs from ground truth");
       lines.push("  Ground-truth comparison: " + agree + " (GT label: " + (gt.label || "—") + ")");
       if (gt.annotations && gt.annotations.length) {
-        lines.push("  GT lesions: " + gt.annotations.map(function (a) {
-          return String(a.severity || a.category || "").replace(/\u2013/g, "-");
-        }).join(", "));
+        var props = (state.result && state.result.roi_gate && state.result.roi_gate.proposals) || [];
+        lines.push("  GT lesions: " + gt.annotations.map(function (a, idx) {
+          var label = String(a.severity || a.category || "").replace(/\u2013/g, "-");
+          if (props.length) {
+            var match = bestProposalForGt(a, props);
+            label += match.iou >= 0.3
+              ? " [AI ROI " + match.rank + " IoU " + num(match.iou, 2) + "]"
+              : " [no AI ROI overlap, best IoU " + num(match.iou, 2) + "]";
+          }
+          return label;
+        }).join("; "));
       }
     } else {
       lines.push("  Ground truth: not available for uploaded images; output is unverified.");
@@ -818,7 +917,8 @@
     lines.push("");
     lines.push("LIMITATIONS");
     lines.push("  Research demonstration only — not validated for clinical diagnosis.");
-    lines.push("  CADICA-trained model; external ARCADE proposal recall is low (0.119 top-5);");
+    lines.push("  CADICA-trained model; external ARCADE proposal recall is low (0.148 top-5);");
+    lines.push("  Filtered ROI candidates are detector proposals only and are excluded from the gate score.");
     lines.push("  abstention flags uncertainty only and does not guarantee correctness.");
     return lines.join("\n");
   }
